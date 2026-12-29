@@ -1,0 +1,52 @@
+name: Build Scanner Board
+
+on:
+  schedule:
+    - cron: "*/30 12-23 * * 1-5"   # every 30 min, weekdays 4 AM - 4 PM Pacific (UTC times)
+    - cron: "17 */6 * * 0,6"       # every 6 hours at weekends (crypto still trades)
+  workflow_dispatch:                # "Run workflow" button in the Actions tab
+  push:
+    branches: [main]
+
+permissions:
+  contents: write                   # only for the weekly keep-alive commit below
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read scanner emails and build the site
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python build_site.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      # GitHub pauses scheduled workflows in repos with no commits for 60 days; a tiny weekly commit keeps it running.
+      - name: Weekly keep-alive
+        if: github.event_name == 'schedule' && github.event.schedule == '17 */6 * * 0,6'
+        run: |
+          if [ "$(date -u +%u%H)" = "718" ] || [ "$(date -u +%u%H)" = "717" ]; then
+            date -u +%F > .keepalive
+            git config user.name "scanner-board-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add .keepalive
+            git commit -m "keep-alive $(date -u +%F)" || true
+            git push || true
+          fi
