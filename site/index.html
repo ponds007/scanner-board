@@ -542,7 +542,7 @@ footer b { color: var(--fg); }
     </dl>
   </details>
 
-  <footer><b>Rule-based indicator summary. Not investment advice.</b><br>Results refresh about every 30 minutes; the page checks every 5 minutes while open · last 14 days of runs · tap any ticker for details.</footer>
+  <footer><b>Rule-based indicator summary. Not investment advice.</b><br>Results refresh about every 10 minutes while the scans run; the page checks every 2 minutes while open · last 14 days of runs · tap any ticker for details.</footer>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -586,7 +586,7 @@ footer b { color: var(--fg); }
 (() => {
   const SERVER = "Gmail";
   const SEARCH_INPUT = { query: "from:me to:me newer_than:14d", pageSize: 50, view: "THREAD_VIEW_MINIMAL" };
-  const POLL_MS = 5 * 60 * 1000;
+  const POLL_MS = 2 * 60 * 1000;
   const HISTORY_RUNS = 12;
 
   const $ = (id) => document.getElementById(id);
